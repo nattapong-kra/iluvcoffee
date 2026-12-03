@@ -19,6 +19,7 @@ export class CoffeesService {
 
   findAll() {
     return this.prisma.coffee.findMany({
+      // include to get flavors data
       include: {
         flavors: true,
       },
@@ -46,12 +47,11 @@ export class CoffeesService {
       data: {
         ...coffee,
         flavors: {
-          connectOrCreate: flavors.map((name) => ({
-            where: { name },
-            create: { name },
-          })),
+          connectOrCreate: this.connectOrCreateFlavors(flavors),
         },
       },
+      // include to get flavors data to response data
+      // if not include, the flavors data will be null (see on response data)
       include: { flavors: true },
     });
   }
@@ -65,6 +65,7 @@ export class CoffeesService {
       if (flavors) {
         await tx.coffee.update({
           where: { id: coffeeId },
+          // set to empty array to remove all flavors
           data: { flavors: { set: [] } },
         });
       }
@@ -75,16 +76,20 @@ export class CoffeesService {
           ...coffee,
           ...(flavors && {
             flavors: {
-              connectOrCreate: flavors.map((name) => ({
-                where: { name },
-                create: { name },
-              })),
+              connectOrCreate: this.connectOrCreateFlavors(flavors),
             },
           }),
         },
         include: { flavors: true },
       });
     });
+  }
+
+  private connectOrCreateFlavors(name: string[]) {
+    return name.map((name) => ({
+      where: { name },
+      create: { name },
+    }));
   }
 
   async remove(id: string) {
