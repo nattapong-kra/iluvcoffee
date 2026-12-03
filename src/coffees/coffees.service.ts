@@ -1,25 +1,39 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
-import { Coffee } from './entities/coffee.entity.js';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
+import { PrismaService } from '../prisma/prisma.service.js';
 
 @Injectable()
 export class CoffeesService {
-  private coffees: Coffee[] = [
-    {
-      id: 1,
-      name: 'Shipwreck Roast',
-      brand: 'Buddy Brew',
-      flavors: ['chocolate', 'vanilla'],
-    },
-  ];
+  // Obsolete temporary database
+  // private coffees: Coffee[] = [
+  //   {
+  //     id: 1,
+  //     name: 'Shipwreck Roast',
+  //     brand: 'Buddy Brew',
+  //     flavors: ['chocolate', 'vanilla'],
+  //   },
+  // ];
+
+  constructor(private readonly prisma: PrismaService) {}
 
   findAll() {
-    return this.coffees;
+    return this.prisma.coffee.findMany({
+      include: {
+        flavors: true,
+      },
+    });
   }
 
-  findOne(id: string) {
-    const coffee = this.coffees.find(item => item.id === +id);
+  async findOne(id: string) {
+    const coffee = await this.prisma.coffee.findUnique(
+      { 
+        where: { id: +id },
+        include: {
+          flavors: true,
+        },
+      }
+    );
     if (!coffee) {
       throw new NotFoundException(`Coffee #${id} not found`);
     }
@@ -27,22 +41,54 @@ export class CoffeesService {
   }
 
   create(createCoffeeDto: CreateCoffeeDto) {
-    const coffee = { id: this.coffees.length + 1, ...createCoffeeDto };
-    this.coffees.push(coffee);
-    return coffee;
+    const { flavors, ...coffee } = createCoffeeDto;
+    return this.prisma.coffee.create({
+      data: {
+        ...coffee,
+        flavors: {
+          connectOrCreate: flavors.map((name) => ({
+            where: { name },
+            create: { name },
+          })),
+        },
+      },
+      include: { flavors: true },
+    });
   }
 
-  update(id: string, updateCoffeeDto: UpdateCoffeeDto) {
-    const existingCoffee = this.findOne(id);
-    if (existingCoffee) {
-      // update the existing entity
-    }
+  async update(id: string, updateCoffeeDto: UpdateCoffeeDto) {
+    const coffeeId = +id;
+    await this.findOne(id); // ให้ id ที่ไม่มีจริงได้ 404 แบบเดียวกัน
+    const { flavors, ...coffee } = updateCoffeeDto;
+
+    return this.prisma.$transaction(async (tx) => {
+      if (flavors) {
+        await tx.coffee.update({
+          where: { id: coffeeId },
+          data: { flavors: { set: [] } },
+        });
+      }
+
+      return tx.coffee.update({
+        where: { id: coffeeId },
+        data: {
+          ...coffee,
+          ...(flavors && {
+            flavors: {
+              connectOrCreate: flavors.map((name) => ({
+                where: { name },
+                create: { name },
+              })),
+            },
+          }),
+        },
+        include: { flavors: true },
+      });
+    });
   }
 
-  remove(id: string) {
-    const coffeeIndex = this.coffees.findIndex(item => item.id === +id);
-    if (coffeeIndex >= 0) {
-      this.coffees.splice(coffeeIndex, 1);
-    }
+  async remove(id: string) {
+    await this.findOne(id);
+    return this.prisma.coffee.delete({ where: { id: +id } });
   }
 }
