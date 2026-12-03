@@ -1,11 +1,12 @@
-import { Controller, Get, Param, Post, Body , Patch , Delete } from '@nestjs/common';
+import { Controller, Get, Param, Post, Body , Patch , Delete , Query} from '@nestjs/common';
 
 @Controller('coffees')
 export class CoffeesController {
   // /coffees
   @Get()
-  findAll() {
-    return 'coffees';
+  findAll(@Query() paginationQuery: any) {
+    const { limit, offset } = paginationQuery;
+    return `coffees ${limit} ${offset}`;
   }
 
   // /coffees/:id
