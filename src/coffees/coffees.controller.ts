@@ -25,8 +25,8 @@ export class CoffeesController {
 
   // /coffees/:id
   @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.coffeesService.findOne(id);
+  findOne(@Param('id') id: number) {
+    return this.coffeesService.findOne(''+id);
   }
 
   // /coffees
@@ -38,13 +38,13 @@ export class CoffeesController {
 
   // /coffees/:id
   @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCoffeeDto: UpdateCoffeeDto) {
-    return this.coffeesService.update(id, updateCoffeeDto);
+  update(@Param('id') id: number, @Body() updateCoffeeDto: UpdateCoffeeDto) {
+    return this.coffeesService.update(''+id, updateCoffeeDto);
   }
 
   // /coffees/:id
   @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.coffeesService.remove(id);
+  remove(@Param('id') id: number) {
+    return this.coffeesService.remove(''+id);
   }
 }

@@ -1,8 +1,22 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
+import { ValidationPipe } from '@nestjs/common';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
+
+  // Middleware to validate the request body (DTO check)
+  app.useGlobalPipes(new ValidationPipe(
+    {
+      // remove the properties that are not in the DTO
+      whitelist: true,
+      // throw an error if a property that is not in the DTO is sent
+      forbidNonWhitelisted: true,
+      // transform the request body to the DTO type
+      transform: true,
+    }
+  ));
+
   await app.listen(process.env.PORT ?? 3000);
 }
 await bootstrap();
