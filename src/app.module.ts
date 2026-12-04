@@ -5,7 +5,7 @@ import { CoffeesModule } from './coffees/coffees.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CoffeeRatingModule } from './coffee-rating/coffee-rating.module.js';
 import { ConfigModule } from '@nestjs/config';
-import * as Joi from 'joi';
+import Joi from 'joi';
 
 @Module({
   imports: [
