@@ -5,10 +5,16 @@ import { CoffeesModule } from './coffees/coffees.module.js';
 import { PrismaModule } from './prisma/prisma.module.js';
 import { CoffeeRatingModule } from './coffee-rating/coffee-rating.module.js';
 import { ConfigModule } from '@nestjs/config';
+import * as Joi from 'joi';
 
 @Module({
   imports: [
-    ConfigModule.forRoot(),
+    ConfigModule.forRoot({
+      validationSchema: Joi.object({
+        DATABASE_URL: Joi.string().required(),
+        PORT: Joi.number().default(3000),
+      }),
+    }),
     CoffeesModule,
     PrismaModule,
     CoffeeRatingModule,
