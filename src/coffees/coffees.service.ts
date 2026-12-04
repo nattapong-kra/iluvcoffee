@@ -3,6 +3,7 @@ import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
+import { ConfigService } from '@nestjs/config';
 
 @Injectable()
 export class CoffeesService {
@@ -16,7 +17,12 @@ export class CoffeesService {
   //   },
   // ];
 
-  constructor(private readonly prisma: PrismaService) {}
+  constructor(
+    private readonly prisma: PrismaService,
+    private readonly configService: ConfigService,
+  ) {
+      console.log(this.configService.get('DATABASE_URL'),'database url');
+  }
 
   findAll(paginationQuery: PaginationQueryDto) {
     const { limit, offset } = paginationQuery;
@@ -34,14 +40,12 @@ export class CoffeesService {
   }
 
   async findOne(id: string) {
-    const coffee = await this.prisma.coffee.findUnique(
-      { 
-        where: { id: +id },
-        include: {
-          flavors: true,
-        },
-      }
-    );
+    const coffee = await this.prisma.coffee.findUnique({
+      where: { id: +id },
+      include: {
+        flavors: true,
+      },
+    });
     if (!coffee) {
       throw new NotFoundException(`Coffee #${id} not found`);
     }
