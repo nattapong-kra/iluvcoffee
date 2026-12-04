@@ -12,6 +12,11 @@ import { CoffeesService } from './coffees.service.js';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
+import { SetMetadata } from '@nestjs/common';
+
+// Custom decorator to make a route public
+export const IS_PUBLIC_KEY = 'isPublic';
+export const Public = () => SetMetadata(IS_PUBLIC_KEY, true);
 
 @Controller('coffees')
 export class CoffeesController {
@@ -19,6 +24,7 @@ export class CoffeesController {
 
   // /coffees
   @Get()
+  @Public()
   findAll(@Query() paginationQuery: PaginationQueryDto) {
     //const { limit, offset } = paginationQuery;
     return this.coffeesService.findAll(paginationQuery);
@@ -26,6 +32,7 @@ export class CoffeesController {
 
   // /coffees/:id
   @Get(':id')
+  @Public()
   findOne(@Param('id') id: number) {
     return this.coffeesService.findOne(''+id);
   }
