@@ -13,6 +13,7 @@ import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 import { SetMetadata } from '@nestjs/common';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 // Custom decorator to make a route public
 export const IS_PUBLIC_KEY = 'isPublic';
@@ -39,6 +40,9 @@ export class CoffeesController {
 
   // /coffees
   // @Body = req.body
+  @ApiOperation({ summary: 'Create a coffee' })
+  @ApiResponse({ status: 201, description: 'The coffee has been successfully created.' })
+  @ApiResponse({ status: 403, description: 'Forbidden.' })
   @Post()
   create(@Body() createCoffeeDto: CreateCoffeeDto) {
     return this.coffeesService.create(createCoffeeDto);

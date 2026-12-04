@@ -8,6 +8,7 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { WrapResponseInterceptor } from './common/interceptors/wrap-response/wrap-response.interceptor.js';
 import { TimeoutInterceptor } from './common/interceptors/timeout/timeout.interceptor.js';
+import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 
 //Note: Overall flow of the request and response in a NestJS application
 //  Request
@@ -21,6 +22,8 @@ import { TimeoutInterceptor } from './common/interceptors/timeout/timeout.interc
 //  Response
 
 async function bootstrap() {
+  
+  // Initialize the NestJS application
   const app = await NestFactory.create(AppModule);
 
   // Middleware to validate the request body (DTO check)
@@ -42,10 +45,27 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter());
 
   app.useGlobalGuards(
-    new ApiKeyGuard(app.get(ConfigService), app.get(Reflector as Type<Reflector>)),
+    new ApiKeyGuard(
+      app.get(ConfigService),
+      app.get(Reflector as Type<Reflector>),
+    ),
   );
 
-  app.useGlobalInterceptors(new WrapResponseInterceptor(), new TimeoutInterceptor());
+  app.useGlobalInterceptors(
+    new WrapResponseInterceptor(),
+    new TimeoutInterceptor(),
+  );
+
+  // Initialize the Swagger module  // Initialize the Swagger module
+  const options = new DocumentBuilder()
+    .setTitle('Iluvcoffee')
+    .setDescription('Coffee application')
+    .setVersion('1.0')
+    .build();
+
+  // Create the Swagger document and setup the Swagger UI
+  const document = SwaggerModule.createDocument(app, options);
+  SwaggerModule.setup('api', app, document);
 
   await app.listen(process.env.PORT ?? 3000);
 }
