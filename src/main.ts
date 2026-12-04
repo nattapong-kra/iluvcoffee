@@ -8,7 +8,6 @@ import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { WrapResponseInterceptor } from './common/interceptors/wrap-response/wrap-response.interceptor.js';
 import { TimeoutInterceptor } from './common/interceptors/timeout/timeout.interceptor.js';
-import { NotEquals } from 'class-validator';
 
 //Note: Overall flow of the request and response in a NestJS application
 //  Request
