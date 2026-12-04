@@ -7,5 +7,6 @@ import { CoffeesService } from './coffees.service.js';
   imports: [PrismaModule],
   controllers: [CoffeesController],
   providers: [CoffeesService],
+  exports: [CoffeesService],
 })
 export class CoffeesModule {}
