@@ -7,6 +7,7 @@ import { ApiKeyGuard } from './common/guards/api-key/api-key.guard.js';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
 import { WrapResponseInterceptor } from './common/interceptors/wrap-response/wrap-response.interceptor.js';
+import { TimeoutInterceptor } from './common/interceptors/timeout/timeout.interceptor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -33,7 +34,7 @@ async function bootstrap() {
     new ApiKeyGuard(app.get(ConfigService), app.get(Reflector as Type<Reflector>)),
   );
 
-  app.useGlobalInterceptors(new WrapResponseInterceptor());
+  app.useGlobalInterceptors(new WrapResponseInterceptor(), new TimeoutInterceptor());
 
   await app.listen(process.env.PORT ?? 3000);
 }
