@@ -37,6 +37,12 @@ export class CoffeesController {
     return this.coffeesService.create(createCoffeeDto);
   }
 
+  // /coffees/:id/recommend
+  @Post(':id/recommend')
+  recommendCoffee(@Param('id') id: number) {
+    return this.coffeesService.recommendCoffee(''+id);
+  }
+
   // /coffees/:id
   @Patch(':id')
   update(@Param('id') id: number, @Body() updateCoffeeDto: UpdateCoffeeDto) {
