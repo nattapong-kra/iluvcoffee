@@ -15,6 +15,10 @@ async function bootstrap() {
       forbidNonWhitelisted: true,
       // transform the request body to the DTO type
       transform: true,
+      // enable implicit conversion (string to number, string to boolean, etc.)
+      transformOptions: {
+        enableImplicitConversion: true,
+      },
     }
   ));
 

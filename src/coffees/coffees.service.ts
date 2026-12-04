@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
 import { PrismaService } from '../prisma/prisma.service.js';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 
 @Injectable()
 export class CoffeesService {
@@ -17,12 +18,18 @@ export class CoffeesService {
 
   constructor(private readonly prisma: PrismaService) {}
 
-  findAll() {
+  findAll(paginationQuery: PaginationQueryDto) {
+    const { limit, offset } = paginationQuery;
     return this.prisma.coffee.findMany({
       // include to get flavors data
       include: {
         flavors: true,
       },
+      orderBy: {
+        id: 'asc',
+      },
+      skip: offset,
+      take: limit,
     });
   }
 

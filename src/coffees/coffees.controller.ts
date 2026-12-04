@@ -11,6 +11,7 @@ import {
 import { CoffeesService } from './coffees.service.js';
 import { CreateCoffeeDto } from './dto/create-coffee.dto.js';
 import { UpdateCoffeeDto } from './dto/update-coffee.dto.js';
+import { PaginationQueryDto } from '../common/dto/pagination-query.dto.js';
 
 @Controller('coffees')
 export class CoffeesController {
@@ -18,9 +19,9 @@ export class CoffeesController {
 
   // /coffees
   @Get()
-  findAll(@Query() paginationQuery: any) {
-    const { limit, offset } = paginationQuery;
-    return this.coffeesService.findAll();
+  findAll(@Query() paginationQuery: PaginationQueryDto) {
+    //const { limit, offset } = paginationQuery;
+    return this.coffeesService.findAll(paginationQuery);
   }
 
   // /coffees/:id
