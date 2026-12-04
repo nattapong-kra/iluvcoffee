@@ -6,6 +6,7 @@ import { HttpExceptionFilter } from './common/filters/http-exception/http-except
 import { ApiKeyGuard } from './common/guards/api-key/api-key.guard.js';
 import { ConfigService } from '@nestjs/config';
 import { Reflector } from '@nestjs/core';
+import { WrapResponseInterceptor } from './common/interceptors/wrap-response/wrap-response.interceptor.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
@@ -31,6 +32,8 @@ async function bootstrap() {
   app.useGlobalGuards(
     new ApiKeyGuard(app.get(ConfigService), app.get(Reflector as Type<Reflector>)),
   );
+
+  app.useGlobalInterceptors(new WrapResponseInterceptor());
 
   await app.listen(process.env.PORT ?? 3000);
 }
