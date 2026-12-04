@@ -1,4 +1,4 @@
-import 'dotenv/config';
+//import 'dotenv/config';   //using nestjs config module instead
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { ValidationPipe } from '@nestjs/common';
