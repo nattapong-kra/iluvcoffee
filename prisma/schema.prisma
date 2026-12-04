@@ -28,6 +28,9 @@ model Event {
   name    String
   payload Json
 
+  @@index([name])
+  // Composite index
+  @@index([name,type])
   @@map("event")
 }
 
