@@ -13,12 +13,22 @@ datasource db {
 }
 
 model Coffee {
-  id      Int      @id @default(autoincrement())
-  name    String
-  brand   String
-  flavors Flavor[]
+  id              Int       @id @default(autoincrement())
+  name            String
+  brand           String
+  recommendation  Int       @default(0)
+  flavors         Flavor[]
 
   @@map("coffee")
+}
+
+model Event {
+  id      Int    @id @default(autoincrement())
+  type    String
+  name    String
+  payload Json
+
+  @@map("event")
 }
 
 model Flavor {
